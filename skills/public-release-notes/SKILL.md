@@ -86,13 +86,17 @@ and the report.
 ## 0. Preconditions (stop and log if any fails)
 
 - `gh auth status` succeeds.
-- No open PR with a head branch starting `docs/release-notes-`. One note at a time.
+- Open `docs/release-notes-*` PRs never stop a run. List them first: a
+  feature that already has an entry in one of them is not written again.
 - `git fetch origin main` succeeds.
 
 ## 1. Window and ledger
 
 Read `_ledger.json` from `origin/main`. If it does not exist yet, start the
 window at `2026-09-14` (the backfill start). The window ends now (UTC).
+When open release-notes PRs carry a newer ledger, start from the newest one's
+`until` and treat its decisions as known; your branch still starts from
+`origin/main`, and its ledger is rebased onto `main` once the earlier PR merges.
 
 The ledger holds, per run: `from`, `until`, the merged-PR count, and per
 feature `{ key, prs[], decision, reason, value?, entry? }` where `decision` is one of
@@ -203,7 +207,7 @@ It stops both servers, drops the clone database and deletes the browser profile.
 Copy `references/entry-template.mdx`. Formal register; UI labels exactly as
 rendered; glossary terms; no PR numbers, endpoints, hosts, code names, customer
 or people names; a fix describes the new behaviour, never the flaw. `published`
-is the day you write the note (owner decision 2026-10-22), and the file name
+is the day you write the note, and the file name
 starts with that same date; the guard fails a mismatch and a new note dated more
 than 7 days back. A note PR that waits in review for more than a week is
 re-dated before it merges. `module` is the Company Module the
