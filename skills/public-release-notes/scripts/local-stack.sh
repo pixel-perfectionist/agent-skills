@@ -57,6 +57,14 @@ mkdir -p "$(dirname "$venv")"
 ln -sfn "$venv" "$wt/backend/.venv"
 (cd "$wt/backend" && UV_PROJECT_ENVIRONMENT="$venv" uv sync --quiet --no-install-project >/dev/null)
 ln -sfn "$repo/backend/.env" "$wt/backend/.env"
+# Crypto keys main requires (since #3539) that the shared .env may lack: the
+# stack keeps its own under the operator env dir, so the run never stops on them.
+for k in CRYPTO_SECRET_KEY CRYPTO_SALT; do
+  grep -q "^$k=." "$repo/backend/.env" && continue
+  f="$(dirname "$env_src")/$(echo "$k" | tr 'A-Z_' 'a-z-')"
+  [ -s "$f" ] || (umask 077; openssl rand -base64 48 | tr -d '\n' > "$f")
+  export "$k=$(cat "$f")"
+done
 
 # Frontend: a real install; Homebrew pnpm 12 rewrites the lockfile.
 (cd "$wt/frontend" && CI=true npx -y pnpm@10.6.5 install --frozen-lockfile --prefer-offline >/dev/null)
