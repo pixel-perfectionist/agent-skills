@@ -257,8 +257,3 @@ Render the page locally at 1440 and 390 px and look at it once.
   and open the PR with `gh pr create --head docs/release-notes-<slug> --base main`.
 - The pre-PR audit gate needs its sentinel; write it only after step 7 passed.
 - Never merge, never approve, never push to `main`.
-
-## 9. Log
-
-Append one line to `$SCRATCH/../release-notes-runs.log`: window, PR count,
-features published / waiting / excluded, PR URL or "no note", and any failure.
