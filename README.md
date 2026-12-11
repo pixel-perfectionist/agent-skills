@@ -17,6 +17,7 @@ A collection of skills for Claude Code and Codex: debate decisions, review plans
 | [Performance Optimization](skills/performance-optimization/SKILL.md) | Measure, change one thing, re-measure against noise, and keep only what beats the baseline. |
 | [Web Performance Audit](skills/webperf/SKILL.md) | Audit a web app with a read-only subagent: a Core Web Vitals scorecard from real measurements and ranked findings. |
 | [Constraints](skills/constraints/SKILL.md) | Write the project's quality bar into CONSTRAINTS.md and enforce it with hooks, a permission rule, and a floor guard. |
+| [Tech Debt](skills/tech-debt/SKILL.md) | Unattended routine: fix one small, safe, non-UI tech-debt item per run as a PR, file UI and decision findings as issues, keep a rolling log PR. Never merges. Currently configured for Decipher. |
 
 Domain Language, Pragmatic Engineering, User Flows, Release Notes, Code Simplify, Performance Optimization, and Constraints are independently usable. PR Feedback builds on Pragmatic Engineering, and Web Performance Audit builds on Performance Optimization. The two-stage flow below describes Crossfire and AI ping pong. The last four skills are adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills); see [Adapted skills](#adapted-skills).
 
