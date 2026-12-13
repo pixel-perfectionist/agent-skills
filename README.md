@@ -18,6 +18,7 @@ A collection of skills for Claude Code and Codex: debate decisions, review plans
 | [Web Performance Audit](skills/webperf/SKILL.md) | Audit a web app with a read-only subagent: a Core Web Vitals scorecard from real measurements and ranked findings. |
 | [Constraints](skills/constraints/SKILL.md) | Write the project's quality bar into CONSTRAINTS.md and enforce it with hooks, a permission rule, and a floor guard. |
 | [Tech Debt](skills/tech-debt/SKILL.md) | Unattended routine: fix one small, safe, non-UI tech-debt item per run as a PR, file UI and decision findings as issues, keep a rolling log PR. Never merges. Currently configured for Decipher. |
+| [Color Expert](skills/color-expert/SKILL.md) | Color knowledge base: color spaces, palettes, gradients, accessibility, pigment mixing, CSS color. Third-party, copied unchanged. |
 
 Domain Language, Pragmatic Engineering, User Flows, Release Notes, Code Simplify, Performance Optimization, and Constraints are independently usable. PR Feedback builds on Pragmatic Engineering, and Web Performance Audit builds on Performance Optimization. The two-stage flow below describes Crossfire and AI ping pong. The last four skills are adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills); see [Adapted skills](#adapted-skills).
 
@@ -262,6 +263,10 @@ $constraints Set up a quality bar for this repository.
 ```
 
 Setup detects the stack, asks at most four questions with defaults, writes `CONSTRAINTS.md`, installs the de facto tool for each chosen dimension, and wires Claude Code: `@CONSTRAINTS.md` imported from CLAUDE.md, fast checks after each edit, the floor guard when Claude finishes a turn, and an `ask` rule so Claude cannot change the bar without your approval. See the [skill](skills/constraints/SKILL.md) and the [floor guard reference](skills/constraints/references/floor-guard.md).
+
+## Third-party skills
+
+Color Expert is an unmodified copy of [meodai/skill.color-expert](https://github.com/meodai/skill.color-expert) by meodai, kept here so one clone carries it to a new machine. Its original materials are licensed under CC BY 4.0; see the folder's [LICENSE](skills/color-expert/LICENSE). The files under `references/` are based on third-party sources that keep their own authors' rights and are not relicensed; see [THIRD_PARTY_NOTICES.md](skills/color-expert/THIRD_PARTY_NOTICES.md). For the current version, install from the author's repository.
 
 ## AI ping pong models and reasoning
 
