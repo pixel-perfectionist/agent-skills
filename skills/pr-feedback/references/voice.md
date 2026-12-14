@@ -1,29 +1,38 @@
 # Voice
 
-Review comments in this style are short, plain and friendly. They read like a
-colleague who checked the work, not like a report. Replace the examples below
-with your own comments to match how you write.
+Read the base voice first: `../../draft-message/references/voice.md`, the
+user's voice for everything that goes out under their name. This file adds
+what is specific to review comments on someone else's pull request. Replace
+the examples below with your own comments to match how you write.
 
-## Patterns
+## Review patterns
 
-- Lead with the point. If something was checked, say how in a few words.
+- One point per comment, inline on the diff line the reader needs to look at.
 - One reason, one ask. "Could we ...?" for requests, "Question:" or "What do
   you think about ...?" for open questions, "Small thing:" or "Nit:" for
   optional items, "not a blocker" when it is not.
-- Simple words and short sentences, easy to read for non-native speakers.
-- "we" for shared work ("Could we rebase this onto main?").
-- Numbers instead of adjectives when they exist ("32px vs 12px", "11 files
-  instead of 4").
-- No em dashes. Use a period or a comma.
+- The reason is a concrete consequence: what breaks, for whom, when.
+  "Readability" or "consistency" alone is not a reason.
+- No hedging ("could potentially", "in some edge cases"). Name the case you
+  found, or ask it as a "Question:".
+- No "best practice". Point to the rule: the repository's instruction file
+  and line, or the doc.
+- Not every comment has the same shape. A one-line ask, or a plain statement
+  of the bug, is fine. Seven comments that all go "X. Y. Could we Z?" read
+  like a template.
+- "we" for shared work ("Could we add a test for the empty case?").
+- No thank-you or praise in any comment, not even one true positive. No
+  summary, recap or verdict ("it works", "CI is green", "looks good"). GitHub
+  shows the checks and the review state already.
+- Nothing about the branch: conflicts, rebasing, merge order or stacking.
+- Write in the PR's language, usually English.
 
 ## Examples
 
-A PR comment that is first in the batch, so it carries the only greeting:
+Inline, a failing test with a tested fix, on the changed line that breaks it:
 
 ````md
-Thanks, Sam! I checked it in the browser and the fields don't jump anymore.
-
-The Test check is failing though. `hides the hint once the title is long enough` (`src/SaveDialog.test.tsx`, line 88) still expects the hint text to be gone, but now it's only hidden. Could we check the class instead?
+The Test check fails because of this. `hides the hint once the title is long enough` (`src/SaveDialog.test.tsx`, line 88) still expects the hint text to be gone, but now it's only hidden. Could we check the class instead?
 
 ```ts
 expect(container.querySelector("#title-hint")?.classList).toContain(
@@ -33,24 +42,6 @@ expect(container.querySelector("#title-hint")?.classList).toContain(
 
 With this the dialog tests pass for me.
 ````
-
-A PR comment later in the same batch, so no greeting:
-
-```md
-This reads much better. I checked it in the side panel and in the details dialog. The arrow only shows when a note is cut off, and rows without it still line up.
-
-One request: could we rebase this onto main? The branch also carries #41 and #43, so the diff shows 11 files instead of 4. This change doesn't depend on them. I applied just this commit on main: no conflicts, and tests and typecheck pass. Then it can merge without waiting for #41.
-```
-
-A PR comment that collects items with no line in the diff:
-
-```md
-The new fields look good, and the API already saves `description` when a project is created (I tried it locally).
-
-A few things:
-- This branch is built on #41, so the diff also shows #41's commits. Could we set the base to `feature/sync` for now? Then the diff only shows this change.
-- It conflicts with #45 in the title hint, so whichever lands second needs a small rebase.
-```
 
 Inline, a real problem with a fix:
 
@@ -70,20 +61,11 @@ Inline, a nit:
 Nit: when there's only one textarea, `summary` and `notes` point to the same element here. Selecting by id would be clearer: `#summary` and `#notes`.
 ```
 
-A short list of asks before merging:
-
-```md
-Thanks, Sam! Could we cover these three things before merging?
-- The CLI command still skips this step. Could we include it too?
-- New local branches fail to push without an upstream. Could we handle and test that case?
-- Could we show a warning when the push fails, even if the upload succeeds?
-```
-
 Explaining your own code to reviewers:
 
 ```md
 - Defines which address can reach the database.
-- Only a single IPv4 address is allowed, not a range.
+- Only a single IPv4 address is allowed. A range like `10.0.0.0/24` is refused.
 - Unsafe addresses like 0.0.0.0 are blocked.
 ```
 
@@ -105,14 +87,43 @@ Good:
 
 > If a saved project ends up with a title under 4 characters, Save is enabled but fails right away, and the form has no title field to fix it. Could we also show the title field when the title is too short?
 
-Bad: three comments in one batch, each starting with "Thanks, Sam!".
+Bad:
 
-Good: the greeting once, in the first comment posted.
+> This could potentially cause issues in some edge cases. It's generally best practice to validate input here, ensuring consistency.
+
+Good:
+
+> When `title` is empty, `slugify` returns `""` and the save writes `projects/.json`. Could we reject an empty title here?
+
+Bad:
+
+> Thanks, Sam! Could we add a test for the empty case?
+
+Good:
+
+> Could we add a test for the empty case?
+
+Bad:
+
+> I checked it in the browser and it works, and CI is green. A few comments below.
+
+Good: no comment. The inline comments and the review state say that already.
+
+Bad:
+
+> Could we update this from main? It conflicts in 8 files now.
+
+Good: no comment. Conflicts, rebasing and merge order go in the private findings for the user.
 
 ## Before showing the list
 
+- The base voice checklist passes.
+- Every comment is inline, on a line that is in the diff. No PR comment,
+  summary, recap or "it works" note.
 - One point per comment, the reason in one sentence, a concrete ask.
+- Every reason is a concrete consequence, and every comment names something
+  only this PR has.
+- The comments don't all share one shape.
 - True and verified, and it says how when that matters.
-- At most one greeting in the whole batch.
-- No em dashes, emoji, headings, bold, severity labels, filler or AI mentions.
-- Inline comments sit on lines that are in the diff.
+- No greeting, thank-you or praise in any comment.
+- Nothing about the branch: conflicts, rebasing, merge order or stacking.

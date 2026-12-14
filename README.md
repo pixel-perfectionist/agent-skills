@@ -1,6 +1,6 @@
 # Agent Skills
 
-A collection of skills for Claude Code and Codex: debate decisions, review plans with two models, maintain a shared domain language, apply pragmatic TypeScript/JavaScript practices, give pull request feedback in your own voice, prepare business-readable release notes, simplify code without changing its behavior, optimize and audit performance from measurements, and enforce a project's quality bar.
+A collection of skills for Claude Code and Codex: debate decisions, review plans with two models, maintain a shared domain language, apply pragmatic TypeScript/JavaScript practices, draft messages and give pull request feedback in your own voice, prepare business-readable release notes, simplify code without changing its behavior, optimize and audit performance from measurements, and enforce a project's quality bar.
 
 ## Skills in this collection
 
@@ -10,7 +10,8 @@ A collection of skills for Claude Code and Codex: debate decisions, review plans
 | [AI ping pong](skills/ai-ping-pong/SKILL.md) | Run the separately requested Claude–Codex plan review loop. |
 | [Domain Language](skills/domain-language/SKILL.md) | Keep business discussions, the domain glossary, and implementation aligned. |
 | [Pragmatic Engineering](skills/pragmatic-engineering/SKILL.md) | Apply practical TypeScript/JavaScript engineering with clear contracts, observable failures, and project-first conventions. |
-| [PR Feedback](skills/pr-feedback/SKILL.md) | Review a pull request, approve every comment, then post them in your own voice with random delays. |
+| [PR Feedback](skills/pr-feedback/SKILL.md) | Review a pull request, screenshot its UI changes before and after in one HTML gallery, approve every comment, then post them in your own voice with random delays. |
+| [Draft Message](skills/draft-message/SKILL.md) | Draft chat messages, emails and pull request descriptions in your own voice, checked by a voice lint. It never sends anything. |
 | [Release Notes](skills/release-notes/SKILL.md) | Build a business-readable HTML digest from merged PRs, with screenshots and a full appendix. Currently configured for Decipher. |
 | [User Flows](skills/user-flows/SKILL.md) | Map a product's user journeys as diagrams and find the critical ones tests must protect before release. |
 | [Code Simplify](skills/code-simplify/SKILL.md) | Simplify changed code and show the evidence that its behavior did not change. |
@@ -20,7 +21,7 @@ A collection of skills for Claude Code and Codex: debate decisions, review plans
 | [Tech Debt](skills/tech-debt/SKILL.md) | Unattended routine: fix one small, safe, non-UI tech-debt item per run as a PR, file UI and decision findings as issues, keep a rolling log PR. Never merges. Currently configured for Decipher. |
 | [Color Expert](skills/color-expert/SKILL.md) | Color knowledge base: color spaces, palettes, gradients, accessibility, pigment mixing, CSS color. Third-party, copied unchanged. |
 
-Domain Language, Pragmatic Engineering, User Flows, Release Notes, Code Simplify, Performance Optimization, and Constraints are independently usable. PR Feedback builds on Pragmatic Engineering, and Web Performance Audit builds on Performance Optimization. The two-stage flow below describes Crossfire and AI ping pong. The last four skills are adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills); see [Adapted skills](#adapted-skills).
+Domain Language, Pragmatic Engineering, Draft Message, User Flows, Release Notes, Code Simplify, Performance Optimization, and Constraints are independently usable. PR Feedback builds on Pragmatic Engineering and Draft Message, and Web Performance Audit builds on Performance Optimization. The two-stage flow below describes Crossfire and AI ping pong. The last four skills are adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills); see [Adapted skills](#adapted-skills).
 
 ## Crossfire and AI ping pong
 
@@ -70,7 +71,9 @@ AI ping pong additionally requires:
 
 Release Notes is the existing Decipher-specific workflow. It requires an authorized Decipher checkout and GitHub access through `gh`, Python 3.9+, and, for screenshots, Node.js, `@playwright/test`, Chrome, and the developer's running frontend with its normal local environment configuration. Cropping uses macOS `sips` or Pillow. Its repository, stage URL, domain terminology, and dev-login flow need adaptation before use with another project.
 
-PR Feedback requires Pragmatic Engineering installed beside it, `gh` signed in as the account that should post the comments, and Python 3.9 or later; its helper uses only the standard library.
+PR Feedback requires Pragmatic Engineering and Draft Message installed beside it, `gh` signed in as the account that should post the comments, and Python 3.9 or later; its helpers use only the standard library.
+
+Draft Message uses Python 3.9 or later for its voice lint, which uses only the standard library.
 
 User Flows requires Node.js 18 or later. To walk the UI and render diagrams, its helpers use the Playwright or Puppeteer the mapped project already has, or one you point them at; Playwright falls back to an installed Chrome. Mermaid comes from the project or, failing that, from jsDelivr. The skill installs nothing itself.
 
@@ -85,7 +88,7 @@ git clone https://github.com/pixel-perfectionist/agent-skills.git
 cd agent-skills
 
 mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
-for skill_name in crossfire ai-ping-pong domain-language pragmatic-engineering pr-feedback release-notes user-flows code-simplify performance-optimization webperf constraints; do
+for skill_name in crossfire ai-ping-pong domain-language pragmatic-engineering pr-feedback draft-message release-notes user-flows code-simplify performance-optimization webperf constraints; do
   for skills_directory in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
     skill_target="$skills_directory/$skill_name"
     if [ -e "$skill_target" ] || [ -L "$skill_target" ]; then
@@ -177,7 +180,23 @@ $pr-feedback Review #42 and #45 and draft comments.
 
 **Nothing is posted until you approve the exact text.** The skill shows every comment with its location, the account that will post it, and the timing. After approval, the helper posts plain comments one at a time with random 3–7 minute gaps, stops if the author pushes new commits, and confirms each comment on GitHub. It never approves, requests changes, or resolves threads unless you ask.
 
-Invoking PR Feedback counts as asking for Pragmatic Engineering, so it reads that skill directly even though Pragmatic Engineering is otherwise explicit-only. The [voice guide](skills/pr-feedback/references/voice.md) holds the comment style with examples; replace them with your own comments to match how you write.
+When a pull request changes what people see, the skill renders every changed state at the base and at the head, light and dark, with the same data, and builds one HTML gallery: before and after side by side, a contents list that marks the shots showing a problem, and every image embedded, so the file opens anywhere. It lands in `~/Downloads/pr-review-<repo>-<numbers>/` with the images beside it. Say "no screenshots" to skip it, or "screenshots only" to get just the gallery.
+
+Invoking PR Feedback counts as asking for Pragmatic Engineering, so it reads that skill directly even though Pragmatic Engineering is otherwise explicit-only. Comments follow the shared voice in [Draft Message](skills/draft-message/references/voice.md) plus the review patterns in [its own voice guide](skills/pr-feedback/references/voice.md); replace the examples with your own comments to match how you write.
+
+## Draft Message
+
+Draft a message you will send yourself: a Teams or Slack reply, an email, a note to your manager, or a pull request title and description. It writes in Russian or English, short and plain, with the point first.
+
+```text
+# In Claude Code
+/draft-message Reply to Sam that I'll look at the export bug tomorrow.
+
+# In Codex
+$draft-message Write my manager a note that the release moves to Wednesday.
+```
+
+It shows one draft in a copyable block and never sends it. The [voice guide](skills/draft-message/references/voice.md) holds the rules, including the sentence shapes that make text read as generated, collected from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Before showing a draft, the skill runs `scripts/voice_lint.py` on it. PR Feedback uses the same voice and the same lint for review comments.
 
 ## Release Notes
 
@@ -334,11 +353,18 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
 
 Live checks on macOS used Claude Code 2.1.283 and Codex CLI 0.157.1. Both CLI paths returned approvals for the same small test packet, and the combined validation passed. Those checks verify transport and the approval protocol, not the quality of real-world planning. Compatibility with other CLI versions has not been established; unsupported flags fail visibly.
 
-The PR Feedback helper has 18 offline tests covering plan validation, diff anchors, the voice checks, and the posting loop's order, delays, resume, duplicate, dry-run, and stop-on-push behavior. They make no GitHub requests.
+The PR Feedback helpers have 25 offline tests. Twenty-one cover the poster: plan validation, diff anchors, the voice checks, and the posting loop's order, delays, resume, duplicate, dry-run, and stop-on-push behavior. Four cover the gallery builder: embedded images, escaped text, copied files, order, and refusing a missing image or a malformed line before writing anything. They make no GitHub requests.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
-  -s skills/pr-feedback/scripts -p 'test_post_review_comments.py'
+  -s skills/pr-feedback/scripts -p 'test_*.py'
+```
+
+The Draft Message voice lint has 5 offline tests: each sentence shape it warns about, the Russian checks, the errors (dashes, emoji, AI attribution), plain wording that must pass, and the exit code.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
+  -s skills/draft-message/scripts -p 'test_*.py'
 ```
 
 The User Flows helpers have 8 offline tests covering label matching, step validation, Mermaid extraction, and argument parsing. Both scripts were also run against a live local app through Puppeteer and through Playwright with Chrome.
@@ -378,6 +404,14 @@ skills/
     references/voice.md      Comment style with examples
     scripts/post_review_comments.py  Validate, post with delays, and check comments
     scripts/test_post_review_comments.py
+    scripts/build_gallery.py  Before-and-after screenshot gallery in one HTML file
+    scripts/test_build_gallery.py
+  draft-message/
+    SKILL.md                 Draft messages in your voice, never send them
+    agents/openai.yaml       Codex discovery metadata
+    references/voice.md      The shared voice, also used by PR Feedback
+    scripts/voice_lint.py    Flag dashes, filler and generated-sounding shapes
+    scripts/test_voice_lint.py
   release-notes/
     SKILL.md                 Existing Decipher release-notes workflow
     agents/openai.yaml       Explicit-only Codex discovery metadata
